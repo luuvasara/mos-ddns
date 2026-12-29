@@ -1,0 +1,21 @@
+#!/bin/bash
+# Functions MOS calls for the DDNS plugin. Nothing runs and nothing is sent until a
+# name has been added on the page and updating is switched on.
+
+mos_start() {
+	/usr/bin/plugins/mos-ddns ensure
+}
+
+install() {
+	/usr/bin/plugins/mos-ddns ensure
+}
+
+plugin_update() {
+	/usr/bin/plugins/mos-ddns ensure
+}
+
+# The program is stopped, and tokens, settings and history leave the stick.
+# Records at the provider stay as they are.
+uninstall() {
+	/usr/bin/plugins/mos-ddns remove
+}

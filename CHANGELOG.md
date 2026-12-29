@@ -1,0 +1,10 @@
+# Changes
+
+## 2026.1229.1
+
+First version, with ddns-updater v2.10.0.
+
+- A page for the names to keep: the chosen provider's own fields, IPv4 or IPv6, state and last error of each name.
+- "Check" sends nothing to your provider; "Update now" looks at every name at once.
+- An existing ddns-updater `config.json` can be pasted in.
+- A refused name or password stops that name until you change it; one message through MOS's notifications.

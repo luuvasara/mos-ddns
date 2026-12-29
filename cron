@@ -1,0 +1,2 @@
+# Every minute: start the supervisor of ddns-updater if it should run and does not.
+* * * * * root [ -x /usr/bin/plugins/mos-ddns ] && /usr/bin/plugins/mos-ddns ensure >/dev/null

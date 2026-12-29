@@ -1,0 +1,68 @@
+# Dynamic DNS for MOS (DDNS updater)
+
+DDNS (dynamic DNS) on a [MOS](https://github.com/mos-nas/mos-releases) NAS server: keeps a DNS name pointing at a
+server whose public IP address changes. It is a page in MOS for
+[ddns-updater](https://github.com/qdm12/ddns-updater) by Quentin McGaw and contributors
+(MIT licence, [LICENSE.ddns-updater](LICENSE.ddns-updater)). The package carries their released program,
+unchanged; this repository adds the settings page and a small helper around it.
+
+**If your router can do dynamic DNS, set it up there**: it learns of a new address first.
+DDNS does not help behind carrier-grade NAT, where your provider shares one public address among its customers.
+
+## Install
+
+In MOS, add the hub repository <https://github.com/luuvasara/mos-templates> and install "Dynamic DNS".
+
+## What the page does
+
+- Names to keep, with the provider, its account data, IPv4 or IPv6. Only the fields of the chosen provider are shown, each with an example.
+- How the public address is found: web services over https or DNS over TLS. Whoever is asked learns your address.
+  With DNS chosen, "Check" asks OpenDNS.
+- State of each name: address sent, address in DNS, last change, last success, the last error in words.
+- "Check" sends nothing to your provider and changes nothing. "Update now" looks at every name at once.
+- An existing ddns-updater `config.json` can be pasted in as it is.
+- A save made from a list that has been changed meanwhile, ex. in another tab, is refused.
+
+## What ddns-updater does by itself
+
+- Each time it starts (at boot, after a change of settings, on "Update now") it asks for the front page of
+  `https://github.com`, to see that the server can reach the internet; a failure is only a warning in its log.
+  GitHub learns your public address, the time, and that a program written in Go asked. No name and no token
+  is sent. ddns-updater v2.10.0 has no setting to switch this off, and the program is not patched.
+- At each interval compares the public address with the name and sends only when they differ.
+- Leaves a name alone for 5 minutes after a change, and pauses an hour after an "abuse" answer.
+- Tries again at the next interval after other failures.
+- With DNS as the source it asks both Cloudflare and OpenDNS.
+
+The plugin adds: a refused name or password stops that name until you change it (five failures where the
+answer is unclear), one message through MOS's notifications, and one when updating works again.
+A message MOS does not take is kept on the stick and tried again after a minute, then at growing gaps up to an
+hour; the page says "Notification not delivered" meanwhile, and a newer state of the same name replaces it.
+ddns-updater's own web page, which asks for no sign-in, is switched off.
+
+## Tokens
+
+The page never shows a stored token again. Its box says that one is stored, with its last four characters when
+it has at least twelve. Tokens are not put on a command line, in the log or in API answers.
+
+They are stored as plain text on the MOS stick. Its FAT file system knows no permissions, so **whoever holds
+the stick can read them**. Use a token that can change only what it must, ex. for Cloudflare: DNS edit for one zone.
+
+While it runs, ddns-updater has a user number of its own (64531, no account), cannot gain rights
+(`no_new_privs`) and runs in a control group of its own, `/sys/fs/cgroup/mos-ddns`: stopping it ends every
+process it started, and leaves Docker's and LXC's processes alone, whatever their user number. Its settings
+belong to root; it can write one folder in memory, from which only its update history is read back, after checks.
+
+## Limits
+
+- The address cannot be read from your router (no UPnP or router API).
+- Carrier-grade NAT cannot always be seen from outside: compare the address under "Check" with the one your router shows.
+- Tried only against a stand-in provider (the dyndns2 protocol of Dyn), not against the real services.
+
+## Develop
+
+`./test.sh` runs every test in containers. `./build.sh` makes the packages for amd64 and arm64.
+
+## Licence
+
+This repository: [GPL-2.0](LICENSE). ddns-updater: [MIT](LICENSE.ddns-updater).
