@@ -1,5 +1,10 @@
 # Changes
 
+## 2026.1231.1
+
+- The icon of a name's state says what it means on hover, focus and touch, and the list has a legend.
+- Every second name is lightly shaded.
+
 ## 2026.1229.1
 
 First version, with ddns-updater v2.10.0.

@@ -24,14 +24,14 @@
     <v-card v-if="status && names.length" class="mb-4">
       <v-card-title class="text-wrap">Names</v-card-title>
       <v-card-text class="text-break">
+        <ul class="legend" aria-label="What the icons mean">
+          <li v-for="l in legend" :key="l.color"><v-icon :icon="l.icon" :style="{ color: `color-mix(in srgb, rgb(var(--v-theme-${l.color})) 65%, rgb(var(--v-theme-on-surface)))` }" size="18" />{{ l.word }}</li>
+        </ul>
         <div v-for="n in names" :key="`${n.entry}-${n.name}`" class="name-row">
           <div class="d-flex flex-wrap align-center ga-2">
             <strong>{{ n.name }}</strong>
-            <v-chip size="small" variant="outlined" class="standing">
-              <v-icon start :color="label(n).color" :icon="label(n).color === 'success' ? 'mdi-check-circle' : label(n).color === 'info' ? 'mdi-information' : 'mdi-alert-circle'" />
-              {{ label(n).text }}
-            </v-chip>
-            <Help v-if="label(n).reason" :text="label(n).reason" />
+            <State :icon="LOOKS[label(n).color].icon" :color="label(n).color" :word="label(n).text"
+              :tip="`${LOOKS[label(n).color].word}: ${label(n).reason || LOOKS[label(n).color].means}`" />
           </div>
           <dl class="facts">
             <dt>Address sent</dt><dd>{{ n.sent || 'none' }}</dd>
@@ -176,6 +176,7 @@ import config from '../plugin.config.js';
 import { ddns, save } from './api.js';
 import Field from './Field.vue';
 import Help from './Help.vue';
+import State from './State.vue';
 import { session } from './session.js';
 import { fieldNote, placeholder, problem, shownFields, standing, when } from './view.js';
 
@@ -201,6 +202,14 @@ const label = (n) => {
   const { proxied } = status.value.entries[n.entry].values;
   return standing({ ...n, proxied }, status.value.running, verdicts.value.find((v) => v.name === n.name && v.family === family));
 };
+const LOOKS = {
+  error: { color: 'error', word: 'Failing', icon: 'mdi-alert-circle', means: 'the name is not being updated. The row says why.' },
+  warning: { color: 'warning', word: 'Needs a look', icon: 'mdi-alert-circle', means: 'the name is not yet known to lead here. The row shows what was sent and what DNS holds.' },
+  info: { color: 'info', word: 'Waiting', icon: 'mdi-information', means: 'no address has been sent for this name yet.' },
+  success: { color: 'success', word: 'Fine', icon: 'mdi-check-circle', means: 'the name is up to date.' },
+};
+// Only the states that are in the list, the worst first.
+const legend = computed(() => Object.values(LOOKS).filter((l) => names.value.some((n) => label(n).color === l.color)));
 const names = computed(() => (status.value?.entries || []).flatMap((e, entry) => e.names.map((n) => ({ ...n, entry }))));
 const settingsOn = computed(() => status.value?.options.enabled && names.value.length > 0);
 const invalid = computed(() => {
@@ -229,11 +238,14 @@ onUnmounted(() => { gone = true; clearTimeout(timer); });
 </script>
 
 <style scoped>
-.name-row { padding: 8px 0; border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity)); }
+.name-row { padding: 8px 4px; border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity)); }
+/* Every second name has a shade of its own. */
+.name-row:where(:nth-child(even of .name-row)) { background: rgba(var(--v-theme-on-surface), 0.04); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; list-style: none; padding: 0; margin: 0 0 8px; font-size: 0.8125rem; }
+.legend li { display: inline-flex; align-items: center; gap: 4px; }
 /* The alert's colour is on its icon and ground; its words keep the normal text colour. */
 .plain :deep(.v-alert__content) { color: rgb(var(--v-theme-on-surface)); }
 .plain :deep(.v-btn) { color: rgb(var(--v-theme-on-surface)); }
-.standing { height: auto; min-height: 24px; white-space: normal; }
 /* The box of a stored secret says so there, so those words must be readable. */
 :deep(input::placeholder), :deep(textarea::placeholder) { color: rgba(var(--v-theme-on-surface), 0.7); opacity: 1; }
 .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 16px; margin-top: 4px; }
