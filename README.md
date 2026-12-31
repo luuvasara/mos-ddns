@@ -1,3 +1,5 @@
+<img src="images/ddns.png" alt="Dynamic DNS icon" width="96" align="right">
+
 # Dynamic DNS for MOS (DDNS updater)
 
 DDNS (dynamic DNS) on a [MOS](https://github.com/mos-nas/mos-releases) NAS server: keeps a DNS name pointing at a
