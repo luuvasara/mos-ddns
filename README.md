@@ -8,6 +8,13 @@ server whose public IP address changes. It is a page in MOS for
 (MIT licence, [LICENSE.ddns-updater](LICENSE.ddns-updater)). The package carries their released program,
 unchanged; this repository adds the settings page and a small helper around it.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/screenshot-1-dark.png">
+  <img src="images/screenshot-1.png" alt="Dynamic DNS page: the names kept up to date, the address last sent, what the name holds now and when it last succeeded">
+</picture>
+
+*You see whether your name really points at your address, not only that an update was sent.*
+
 **If your router can do dynamic DNS, set it up there**: it learns of a new address first.
 DDNS does not help behind carrier-grade NAT, where your provider shares one public address among its customers.
 
