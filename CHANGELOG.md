@@ -1,5 +1,9 @@
 # Changes
 
+## 2026.1231.2
+
+- The Plugins page shows a picture for the plugin instead of a one-colour symbol.
+
 ## 2026.1231.1
 
 - The icon of a name's state says what it means on hover, focus and touch, and the list has a legend.
