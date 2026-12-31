@@ -1,5 +1,10 @@
 # Changes
 
+## Unreleased
+
+- The source no longer ships an unused empty settings file.
+- The package takes its homepage, author and support link from the hub entry.
+
 ## 2026.1231.2
 
 - The Plugins page shows a picture for the plugin instead of a one-colour symbol.

@@ -27,7 +27,7 @@ tar -c --exclude=./dist --exclude=./page/node_modules --exclude=./.git . |
 		--add-host members.dyndns.org:127.0.0.1 --add-host dyn.example.org:192.0.2.10 --add-host stand.test:127.0.0.1 --add-host home.stand.test:192.0.2.11 \
 		mos-ddns-test bash -c 'mkdir /s && cd /s && tar xf - && \
 		{ f=\$(gofmt -l .); [ -z \"\$f\" ] || { echo gofmt: \$f; gofmt -d .; false; }; } && go vet ./... && GOARCH=arm64 go vet ./... && go vet -tags e2e ./... && \
-		shellcheck -S warning functions build.sh test.sh versions.sh && jq -e . providers.json settings.json maintainer.json plugins/*.json >/dev/null && \
+		shellcheck -S warning functions build.sh test.sh versions.sh && jq -e . providers.json maintainer.json plugins/*.json >/dev/null && \
 		PROVIDER_SRC=/upstream go test -p 2 -count=1 -v ./... && \
 		DDNS_BIN=/upstream/bin go test -tags e2e -run E2E -count=1 -v ./...'"
 
