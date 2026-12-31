@@ -7,11 +7,11 @@ mos_start() {
 }
 
 install() {
-	/usr/bin/plugins/mos-ddns ensure
+	/usr/bin/plugins/mos-ddns restart
 }
 
 plugin_update() {
-	/usr/bin/plugins/mos-ddns ensure
+	/usr/bin/plugins/mos-ddns restart
 }
 
 # The program is stopped, and tokens, settings and history leave the stick.

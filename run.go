@@ -291,6 +291,39 @@ func ensure() error {
 	return cmd.Process.Release()
 }
 
+// supervisors are the running "mos-ddns run", also one of a version whose file is replaced.
+func supervisors() []int {
+	var out []int
+	list, _ := filepath.Glob("/proc/[0-9]*/cmdline") // a fixed pattern cannot fail
+	for _, name := range list {
+		b, err := os.ReadFile(name)
+		if err != nil {
+			continue // it has ended since
+		}
+		a := strings.Split(string(b), "\x00")
+		pid, err := strconv.Atoi(filepath.Base(filepath.Dir(name)))
+		if err == nil && pid != os.Getpid() && len(a) == 3 && filepath.Base(a[0]) == "mos-ddns" && a[1] == "run" {
+			out = append(out, pid)
+		}
+	}
+	return out
+}
+
+// stopSupervisor ends the supervisor, which ends its program first.
+func stopSupervisor() error {
+	for _, pid := range supervisors() {
+		if err := syscall.Kill(pid, syscall.SIGTERM); err != nil && !errors.Is(err, syscall.ESRCH) {
+			return err
+		}
+	}
+	for end := time.Now().Add(20 * time.Second); len(supervisors()) > 0; time.Sleep(100 * time.Millisecond) {
+		if time.Now().After(end) {
+			return errors.New("the supervisor did not stop")
+		}
+	}
+	return nil
+}
+
 // removeAll stops the supervisor and takes settings, tokens and history off the stick.
 func removeAll() error {
 	o := defaults()

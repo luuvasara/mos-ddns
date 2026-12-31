@@ -161,6 +161,11 @@ func command(args []string) (any, error) {
 		}
 		forget(entries[i])
 		return ok, ensure()
+	case "restart": // after an install or update: the supervisor still runs the version before
+		if err := stopSupervisor(); err != nil {
+			return nil, err
+		}
+		return ok, ensure()
 	case "ensure":
 		return ok, ensure()
 	case "now":
@@ -168,7 +173,7 @@ func command(args []string) (any, error) {
 	case "remove":
 		return ok, removeAll()
 	}
-	return nil, errors.New("commands: status, check, prepare, apply FILE, retry N REV, now, ensure, run, remove")
+	return nil, errors.New("commands: status, check, prepare, apply FILE, retry N REV, now, ensure, restart, run, remove")
 }
 
 func main() {

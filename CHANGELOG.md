@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- When the plugin is installed over itself or updated, the running supervisor and ddns-updater are replaced by the ones of the new version.
 - The source no longer ships an unused empty settings file.
 - The package takes its homepage, author and support link from the hub entry.
 
