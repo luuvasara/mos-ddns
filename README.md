@@ -40,13 +40,14 @@ In MOS, add the hub repository <https://github.com/luuvasara/mos-templates> and 
 ## ClouDNS
 
 Each A and AAAA record at ClouDNS has an address of its own, the Dynamic URL: [how to activate it](https://www.cloudns.net/wiki/article/364/).
-Paste it without the wget or curl command, and add one entry for each record. ddns-updater v2.10.0 has no ClouDNS
+Paste the address or the whole wget or curl command, and add one entry for each record. ddns-updater v2.10.0 has no ClouDNS
 provider, so the plugin hands the entry to its provider for any update address.
 
 - The address found is sent in `ip=`. Without it ClouDNS stores the address the call comes from, which behind a VPN is the one of the VPN.
 - "Email from ClouDNS" adds `notify=1`: [an email for each change](https://www.cloudns.net/wiki/article/341/).
 - "Update the failover check" adds `update_fo_main_ip=1`, for a record with an active [failover check](https://www.cloudns.net/wiki/article/271/).
-- `proxy=1` is not needed, because the address is sent.
+- The free plan of ClouDNS keeps [one dynamic name](https://www.cloudns.net/dynamic-dns/) up to date.
+- `proxy=1` is not needed, because the address is sent; it is left out of what you paste.
 
 ## What ddns-updater does by itself
 

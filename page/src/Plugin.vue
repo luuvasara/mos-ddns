@@ -15,7 +15,7 @@
           router shows for its internet side; if they differ, ask your provider for a public address.
         </p>
         <p class="text-medium-emphasis">
-          The updating is done by <a :href="upstream" target="_blank" rel="noopener">ddns-updater</a> by Quentin McGaw and
+          The updating is done by <a :href="upstream" target="_blank" rel="noopener noreferrer">ddns-updater</a> by Quentin McGaw and
           contributors (MIT licence), carried unchanged. This page configures it, runs it without its own web page, and watches it.
         </p>
       </v-card-text>
@@ -95,7 +95,7 @@
               :autocomplete="f.type === 'secret' ? 'new-password' : 'off'" :placeholder="placeholder(f, e)" :persistent-placeholder="!!placeholder(f, e)" density="compact" hide-details @update:model-value="edited = true" />
           </Field>
           <p v-if="docOf(e.values.provider)" class="mt-2 text-body-2">
-            <a :href="docOf(e.values.provider)" target="_blank" rel="noopener">{{ guideName(e.values.provider) }}</a>
+            <a :href="docOf(e.values.provider)" target="_blank" rel="noopener noreferrer">{{ guideName(e.values.provider) }}</a>
           </p>
         </div>
         <v-btn class="mt-3" variant="tonal" prepend-icon="mdi-plus" @click="add">Add a name</v-btn>

@@ -68,6 +68,9 @@ func status(ctx context.Context) Status {
 	}
 	s := loadState()
 	waiting := undeliveredNotes()
+	if waiting[noteKey(faultKey, "")] {
+		out.Problem = strings.TrimSpace(out.Problem + " Notification not delivered: MOS did not take the message about the updating as a whole. It is tried again.")
+	}
 	var wg sync.WaitGroup
 	six := map[[2]int]bool{}
 	for i, v := range view(entries) {

@@ -130,3 +130,24 @@ func TestProgramFaultsAreTold(t *testing.T) {
 	run(script("runs", "exec sleep 60"), 5*time.Second)
 	one(t, sent(), "updating again")
 }
+
+// A message that is neither told nor in line is said at the next check.
+func TestFaultThatGotNowhereIsSaidAgain(t *testing.T) {
+	sandbox(t)
+	if err := os.MkdirAll(outboxPath(), 0o700); err != nil { // no list of messages can be read there
+		t.Fatal(err)
+	}
+	fault(os.ErrPermission) // no notifier listens and nothing can be put in line
+	if b, err := os.ReadFile(faultPath()); err == nil {
+		t.Fatalf("marked as told: %s", b)
+	}
+	if err := os.Remove(outboxPath()); err != nil {
+		t.Fatal(err)
+	}
+	sent := listen(t)
+	fault(os.ErrPermission)
+	one(t, sent(), "permission denied")
+	if b, err := os.ReadFile(faultPath()); err != nil || len(b) == 0 {
+		t.Fatalf("control: not marked: %v", err)
+	}
+}

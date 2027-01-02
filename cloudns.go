@@ -19,10 +19,14 @@ var cloudnsSwitches = []string{"notify", "update_fo_main_ip"}
 // the one form that is stored: the record's key alone. Switches found in a pasted
 // address are turned on.
 func takeCloudns(e Entry) error {
-	u, err := url.Parse(strings.Trim(str(e, "url"), "'\" "))
+	address, _, err := pastedAddress(str(e, "url"))
+	if err != nil {
+		return err
+	}
+	u, err := url.Parse(address)
 	if err != nil || u.Scheme != "https" || u.User != nil || u.Port() != "" ||
 		strings.TrimSuffix(u.Path, "/") != "/api/dynamicURL" || (u.Host != "ipv4.cloudns.net" && u.Host != "ipv6.cloudns.net") {
-		return errors.New("the Dynamic URL of ClouDNS begins with https://ipv4.cloudns.net/api/dynamicURL/?q= (ipv6 for an AAAA record): copy it from the record, without the command around it")
+		return errors.New("the Dynamic URL of ClouDNS begins with https://ipv4.cloudns.net/api/dynamicURL/?q= (ipv6 for an AAAA record): copy it from the record; the wget or curl command around it may stay")
 	}
 	query, err := url.ParseQuery(u.RawQuery)
 	if err != nil || len(query["q"]) != 1 || query.Get("q") == "" {

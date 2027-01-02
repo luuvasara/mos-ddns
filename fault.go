@@ -34,7 +34,9 @@ func fault(reason error) {
 		if err := writeFile(faultPath(), []byte(mark), 0o600); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 		}
-		post(noteKey(faultKey, ""), "Dynamic DNS is not updating: "+text+". The names may keep an old address. See the Dynamic DNS page; it is tried again every minute.", "warning")
+		if !post(noteKey(faultKey, ""), "Dynamic DNS is not updating: "+text+". The names may keep an old address. See the Dynamic DNS page; it is tried again every minute.", "warning") {
+			putMark(said) // neither told nor in line: the next check says it
+		}
 	})
 }
 
@@ -52,11 +54,24 @@ func faultOver(say bool) {
 			return
 		}
 		if say {
-			post(noteKey(faultKey, ""), "Dynamic DNS is updating again.", "normal")
+			if !post(noteKey(faultKey, ""), "Dynamic DNS is updating again.", "normal") {
+				putMark(said)
+			}
 		} else {
 			dropNotes(faultKey)
 		}
 	})
+}
+
+// putMark brings back what was there before a message that got nowhere.
+func putMark(said string) {
+	err := os.Remove(faultPath())
+	if said != "" {
+		err = writeFile(faultPath(), []byte(said), 0o600)
+	}
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		fmt.Fprintln(os.Stderr, err)
+	}
 }
 
 // changeMark gives f what was said last, one process at a time.

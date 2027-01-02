@@ -187,7 +187,9 @@ type watcher struct {
 	name    string
 }
 
-func newWatcher(entries []Entry) *watcher { return &watcher{entries: entries, post: post} }
+func newWatcher(entries []Entry) *watcher {
+	return &watcher{entries: entries, post: func(key, message, priority string) { post(key, message, priority) }}
+}
 
 var updating = regexp.MustCompile(`Updating record \[domain: (\S+) \| owner: (\S+) \| provider: (\S+) \| ip: ([^\]]+)\]`)
 var errorLine = regexp.MustCompile(`\sERROR\s+(.*)`)

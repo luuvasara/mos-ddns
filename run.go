@@ -131,8 +131,7 @@ func supervise(ctx context.Context) error {
 		// It ended by itself: wait, longer each time, unless it had run well.
 		if time.Since(started) > wellAfter {
 			wait, ended = firstWait, 0
-		}
-		if ended++; ended >= toldAfter {
+		} else if ended++; ended >= toldAfter {
 			fault(errors.New("ddns-updater keeps ending by itself shortly after it is started"))
 		}
 		log.add(fmt.Sprintf("mos-ddns: the program ended; starting it again in %s", wait))

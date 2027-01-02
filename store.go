@@ -458,11 +458,15 @@ func merge(before, in Entry) (Entry, error) {
 			return nil, fmt.Errorf("%q is not a full name such as home.example.org", n)
 		}
 	}
-	if p.ID == "cloudns" {
-		if err := takeCloudns(e); err != nil {
-			return nil, err
-		}
+	var err error
+	switch p.ID {
+	case "cloudns":
+		err = takeCloudns(e)
+	case "custom":
+		err = takePasted(e)
 	}
-
+	if err != nil {
+		return nil, err
+	}
 	return e, nil
 }

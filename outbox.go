@@ -104,8 +104,8 @@ func waitLock(name string) (*os.File, error) {
 }
 
 // post puts a message in line, in place of an older one for the same name, and
-// tries to hand it over at once.
-func post(key, message, priority string) {
+// tries to hand it over at once. It is false if the message is neither in line nor told.
+func post(key, message, priority string) bool {
 	err := outbox(func(waiting map[string]note, tried map[string]attempt) {
 		waiting[key] = note{message, priority}
 		delete(tried, key)
@@ -114,10 +114,12 @@ func post(key, message, priority string) {
 		fmt.Fprintln(os.Stderr, "the message could not be put in line:", err)
 		if err := send(title, message, priority); err != nil { // one try, at least
 			fmt.Fprintln(os.Stderr, "notification not delivered:", err)
+			return false
 		}
-		return
+		return true
 	}
 	deliver()
+	return true
 }
 
 // deliver hands over what is due. What is about an entry that was changed or

@@ -17,14 +17,15 @@ func TestClouDNSAddressIsChecked(t *testing.T) {
 		in   Entry
 		want string
 	}{
-		"the command around it": {cloudns("wget -q " + goodCloudns), "without the command"},
-		"http":                  {cloudns(strings.Replace(goodCloudns, "https", "http", 1)), "begins with"},
-		"another host":          {cloudns("https://ipv4.cloudns.net.example.org/api/dynamicURL/?q=a"), "begins with"},
-		"no key":                {cloudns("https://ipv4.cloudns.net/api/dynamicURL/?q="), "key after"},
-		"an address in it":      {cloudns(goodCloudns + "&ip=8.8.8.8"), "take ip= out"},
-		"two names":             {with("domain", "a.example.org,b.example.org"), "one record"},
-		"the other family":      {with("ip_version", "ipv6"), "choose IPv4"},
-		"either family":         {with("ip_version", "ipv4 or ipv6"), "choose IPv4"},
+		"two commands":     {cloudns("wget -q " + goodCloudns + "; wget -q " + goodCloudns), "more than one"},
+		"no address":       {cloudns("abcDEF123"), "begins with"},
+		"http":             {cloudns(strings.Replace(goodCloudns, "https", "http", 1)), "begins with"},
+		"another host":     {cloudns("https://ipv4.cloudns.net.example.org/api/dynamicURL/?q=a"), "begins with"},
+		"no key":           {cloudns("https://ipv4.cloudns.net/api/dynamicURL/?q="), "key after"},
+		"an address in it": {cloudns(goodCloudns + "&ip=8.8.8.8"), "take ip= out"},
+		"two names":        {with("domain", "a.example.org,b.example.org"), "one record"},
+		"the other family": {with("ip_version", "ipv6"), "choose IPv4"},
+		"either family":    {with("ip_version", "ipv4 or ipv6"), "choose IPv4"},
 	} {
 		if _, err := merge(nil, c.in); err == nil || !strings.Contains(err.Error(), c.want) {
 			t.Errorf("%s: %v", name, err)
@@ -33,6 +34,18 @@ func TestClouDNSAddressIsChecked(t *testing.T) {
 	e, err := merge(nil, cloudns("'"+goodCloudns+"&proxy=1&notify=1'"))
 	if err != nil || e["url"] != goodCloudns || e["notify"] != true || e["update_fo_main_ip"] == true {
 		t.Errorf("control: %v %v", e, err)
+	}
+	// The commands ClouDNS shows, and the way they are quoted in its users' posts.
+	for _, command := range []string{
+		"wget -q --read-timeout=0.0 --waitretry=5 --tries=400 --background " + goodCloudns,
+		"curl '" + goodCloudns + "&proxy=1'",
+		goodCloudns + "&ip=<custom-ip>",
+		`wget -q "` + goodCloudns + `"`,
+		`https://ipv4.cloudns.net/api/dynamicURL/?q="abcDEF123"`,
+	} {
+		if got, err := merge(nil, cloudns(command)); err != nil || got["url"] != goodCloudns {
+			t.Errorf("%s: %v %v", command, got, err)
+		}
 	}
 	// A save that leaves the secret empty keeps the stored address.
 	if e, err = merge(e, Entry{"provider": "cloudns", "domain": "home.example.org", "ip_version": "ipv4", "url": "", "notify": false}); err != nil || e["url"] != goodCloudns || e["notify"] != false {
