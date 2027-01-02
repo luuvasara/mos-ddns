@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## 2027.102.1
 
 - The page shows the last four characters only of an API token or API key of 20 characters or more. Of a password, a secret or an update address it only says that one is stored.
 - When nothing is updated at all (settings that cannot be read, ddns-updater not starting or ending again and again), one notification says why, and one when updating works again. Before, only the page and its log showed it.
