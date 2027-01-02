@@ -193,8 +193,13 @@ func public(e Entry, key string) bool {
 	return false
 }
 
+// endingShown names the fields that hold an API token or API key: of those alone the
+// page may show the end, to tell one from another. A password, a secret or an update
+// address is only ever "set".
+var endingShown = map[string]bool{"token": true, "personal_access_token": true, "api_key": true, "apikey": true, "key": true, "access_key": true}
+
 // view is what the page gets: of a secret only that it is set, and the last four
-// characters of a long one.
+// characters of an API token of 20 characters or more.
 func view(entries []Entry) []shown {
 	out := []shown{}
 	for _, e := range entries {
@@ -206,7 +211,7 @@ func view(entries []Entry) []shown {
 				s.Values[k] = v
 			case v != nil && v != "":
 				tail := ""
-				if t, ok := v.(string); ok && len(t) >= 12 {
+				if t, ok := v.(string); ok && endingShown[k] && len(t) >= 20 {
 					tail = t[len(t)-4:]
 				}
 				s.Secrets[k] = tail

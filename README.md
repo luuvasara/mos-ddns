@@ -57,8 +57,8 @@ ddns-updater's own web page, which asks for no sign-in, is switched off.
 
 ## Tokens
 
-The page never shows a stored token again. Its box says that one is stored, with its last four characters when
-it has at least twelve. Tokens are not put on a command line, in the log or in API answers.
+The page never shows a stored token again. Its box says that one is stored. Only for an API token or API key of at
+least 20 characters it also shows the last four, never for a password, a secret or an update address. Tokens are not put on a command line, in the log or in API answers.
 
 They are stored as plain text on the MOS stick. Its FAT file system knows no permissions, so **whoever holds
 the stick can read them**. Use a token that can change only what it must, ex. for Cloudflare: DNS edit for one zone.

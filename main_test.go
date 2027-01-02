@@ -98,13 +98,22 @@ func TestRedactEncodedForms(t *testing.T) {
 }
 
 func TestShownSecretKeepsOnlyFourOfALongOne(t *testing.T) {
-	v := view([]Entry{{"provider": "desec", "domain": "a.example.org", "token": "abcdefghijklmnop"}})[0]
-	if v.Secrets["token"] != "mnop" {
-		t.Errorf("long: %q", v.Secrets["token"])
+	const long = "abcdefghijklmnopqrst" // 20 characters
+	v := view([]Entry{{"provider": "desec", "domain": "a.example.org", "token": long}})[0]
+	if v.Secrets["token"] != "qrst" {
+		t.Errorf("long token: %q", v.Secrets["token"])
 	}
-	v = view([]Entry{{"provider": "desec", "domain": "a.example.org", "token": "abcdef"}})[0]
-	if got, set := v.Secrets["token"]; !set || got != "" {
-		t.Errorf("short: %q %v", got, set)
+	for _, c := range []struct{ provider, key, value string }{
+		{"desec", "token", long[:19]},
+		{"noip", "password", long + "uvwx"},
+		{"custom", "url", "https://dyn.example.org/update?key=" + long},
+		{"route53", "secret_key", long + long},
+		{"desec", "not_in_the_table", long},
+	} {
+		v = view([]Entry{{"provider": c.provider, "domain": "a.example.org", c.key: c.value}})[0]
+		if got, set := v.Secrets[c.key]; !set || got != "" {
+			t.Errorf("%s %s: %q %v", c.provider, c.key, got, set)
+		}
 	}
 }
 
