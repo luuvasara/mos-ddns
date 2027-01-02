@@ -44,6 +44,18 @@ func (s *standIn) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte("8.8.8.8\n"))
 		return
 	}
+	if r.Host == "ipv4.cloudns.net" {
+		// As ClouDNS answers: OK, or "Invalid request." to a key it does not know.
+		s.mu.Lock()
+		s.asked = append(s.asked, r.URL.Path+" "+r.URL.Query().Encode())
+		s.mu.Unlock()
+		if r.URL.Query().Get("q") != "right+key/42=" {
+			_, _ = w.Write([]byte("Invalid request."))
+			return
+		}
+		_, _ = w.Write([]byte("OK"))
+		return
+	}
 	user, password, _ := r.BasicAuth()
 	s.mu.Lock()
 	s.asked = append(s.asked, r.URL.Query().Get("hostname")+" "+r.URL.Query().Get("myip")+" "+user+":"+password)
@@ -65,7 +77,7 @@ func serve(t *testing.T, s *standIn, dir string) string {
 	tpl := &x509.Certificate{SerialNumber: big.NewInt(1), Subject: pkix.Name{CommonName: "stand-in"},
 		NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(time.Hour), IsCA: true, BasicConstraintsValid: true,
 		KeyUsage: x509.KeyUsageCertSign | x509.KeyUsageDigitalSignature, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
-		DNSNames: []string{"members.dyndns.org", "stand.test"}}
+		DNSNames: []string{"members.dyndns.org", "ipv4.cloudns.net", "stand.test"}}
 	der, err := x509.CreateCertificate(rand.Reader, tpl, tpl, &key.PublicKey, key)
 	if err != nil {
 		t.Fatal(err)
@@ -248,5 +260,61 @@ func noSecret(t *testing.T, st Status, secret string) {
 		if strings.Contains(string(where), secret) {
 			t.Fatalf("the secret is in %s", where)
 		}
+	}
+}
+
+// ClouDNS through the program's provider for any update address.
+func TestE2ECloudns(t *testing.T) {
+	dir, err := os.MkdirTemp("", "ddns")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	pluginDir, runDir, socket, program = dir+"/stick", dir+"/run", dir+"/notify.sock", os.Getenv("DDNS_BIN")
+	s := &standIn{}
+	extraEnv = []string{"SSL_CERT_FILE=" + serve(t, s, dir)}
+	entry := func(orig, key string) string {
+		return `{"options":{"enabled":true,"interval":1,"source":"web","v4":["url:https://stand.test/ip"],"v6":["ipify"]},"entries":[{"orig":` + orig +
+			`,"values":{"provider":"cloudns","domain":"home.stand.test","ip_version":"ipv4","notify":true,"url":"https://ipv4.cloudns.net/api/dynamicURL/?q=` + key + `"}}]}`
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	done := make(chan error, 1)
+
+	// A key that ClouDNS does not know: asked once, then the entry is out.
+	if err := save(t, entry("null", "wrong-key-13")); err != nil {
+		t.Fatal(err)
+	}
+	go func() { done <- supervise(ctx) }()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(30 * time.Second):
+		t.Fatalf("still running after a refusal; asked %q", s.updates())
+	}
+	st := status(ctx)
+	if len(s.updates()) != 1 || !st.Entries[0].Names[0].Stopped || !strings.Contains(st.Entries[0].Names[0].Words, "update address") {
+		t.Fatalf("asked %q, status %+v", s.updates(), st.Entries)
+	}
+	noSecret(t, st, "wrong-key-13")
+
+	if err := save(t, entry("0", "right%2Bkey%2F42%3D")); err != nil {
+		t.Fatal(err)
+	}
+	ctx2, stop := context.WithCancel(ctx)
+	defer stop()
+	go func() { done <- supervise(ctx2) }()
+	until(t, "the address in the status", func() bool { return status(ctx).Entries[0].Names[0].Sent == "8.8.8.8" })
+	if got := s.updates(); len(got) != 2 || got[1] != "/api/dynamicURL/ ip=8.8.8.8&notify=1&q=right%2Bkey%2F42%3D" {
+		t.Fatalf("asked: %q", got)
+	}
+	noSecret(t, status(ctx), "right")
+	stop()
+	if err := <-done; err != nil {
+		t.Fatal(err)
 	}
 }

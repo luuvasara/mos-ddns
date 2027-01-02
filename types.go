@@ -31,6 +31,8 @@ type Provider struct {
 	ID     string  `json:"id"`
 	Name   string  `json:"name"`
 	Doc    string  `json:"doc"`
+	As     string  `json:"as"`    // ddns-updater has no such provider: the one it is handed as
+	Guide  string  `json:"guide"` // the service's own page, where it is the better guide
 	Fields []Field `json:"fields"`
 }
 

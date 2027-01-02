@@ -2,6 +2,8 @@
 
 ## 2027.102.1
 
+- ClouDNS is in the list. Its Dynamic URL is pasted as it is, the address found is sent with it (`ip=`), and two switches turn on ClouDNS's own email for each change (`notify=1`) and the update of its failover check (`update_fo_main_ip=1`).
+- The entry for a service that is not in the list is named after what such services give: an update address to call with curl or wget. It stands last, and its fields say what to put in and when to leave one empty.
 - The page shows the last four characters only of an API token or API key of 20 characters or more. Of a password, a secret or an update address it only says that one is stored.
 - When nothing is updated at all (settings that cannot be read, ddns-updater not starting or ending again and again), one notification says why, and one when updating works again. Before, only the page and its log showed it.
 

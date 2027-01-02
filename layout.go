@@ -176,7 +176,7 @@ func prepareProgram(entries []Entry) (*dataDir, error) {
 		}
 	}
 
-	b, err := json.Marshal(config{Settings: entries})
+	b, err := json.Marshal(config{Settings: forProgram(entries)})
 	if err != nil {
 		return nil, err
 	}

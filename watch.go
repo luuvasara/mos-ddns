@@ -27,6 +27,7 @@ var refusals = []struct{ sign, words string }{
 	{"unknown response received: notfqdn", "The service says this is not a full host name."},
 	{"unknown response received: abuse", "The service has blocked this name for abuse. Sort that out with the service before trying again."},
 	{"unknown response received: badagent", "The service refuses this program."},
+	{"unknown response received: Invalid request", "The service does not know this update address. Copy it again from the record there."},
 	{"banned due to abuse", "The service has blocked this name for abuse. Sort that out with the service before trying again."},
 	{"user agent is banned", "The service refuses this program."},
 	{"hostname does not exist", "The service knows no such name in this account."},
@@ -200,7 +201,7 @@ func (w *watcher) line(l string) (stopped bool) {
 			full = m[2] + "." + m[1]
 		}
 		for i, e := range w.entries {
-			if str(e, "provider") == m[3] && family(e) == m[4] && slices.Contains(names(e), full) {
+			if programID(e) == m[3] && family(e) == m[4] && slices.Contains(names(e), full) {
 				w.current, w.name = i+1, full
 			}
 		}

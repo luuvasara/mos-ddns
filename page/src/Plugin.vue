@@ -76,7 +76,7 @@
             <h3 class="text-subtitle-1">{{ e.values.domain || `New name ${i + 1}` }}</h3>
             <v-btn size="small" variant="text" color="error" @click="remove(i)">Remove</v-btn>
           </div>
-          <Field label="Provider" note="The service that holds the DNS record. Type to search.">
+          <Field label="Provider" note="The service that holds the DNS record. Type to search. Not in the list? Choose “Other service”, for any that gives an address to call with curl or wget.">
             <v-autocomplete v-model="e.values.provider" :items="choices" aria-label="Provider" density="compact" hide-details @update:model-value="edited = true" />
           </Field>
           <Field label="Full name" note="The name to keep pointing here, ex. home.example.org. Several of one zone: separate with commas.">
@@ -95,7 +95,7 @@
               :autocomplete="f.type === 'secret' ? 'new-password' : 'off'" :placeholder="placeholder(f, e)" :persistent-placeholder="!!placeholder(f, e)" density="compact" hide-details @update:model-value="edited = true" />
           </Field>
           <p v-if="docOf(e.values.provider)" class="mt-2 text-body-2">
-            <a :href="docOf(e.values.provider)" target="_blank" rel="noopener">ddns-updater's guide for this provider</a>
+            <a :href="docOf(e.values.provider)" target="_blank" rel="noopener">{{ guideName(e.values.provider) }}</a>
           </p>
         </div>
         <v-btn class="mt-3" variant="tonal" prepend-icon="mdi-plus" @click="add">Add a name</v-btn>
@@ -221,9 +221,10 @@ const invalid = computed(() => {
   return Number.isInteger(n) && n >= 1 && n <= 1440 ? '' : 'Check every (minutes) is a number from 1 to 1440.';
 });
 
+const guideName = (id) => (table.find((x) => x.id === id)?.guide ? 'The service\'s own guide' : 'ddns-updater\'s guide for this provider');
 const docOf = (id) => {
   const p = table.find((x) => x.id === id);
-  return p ? `${upstream}/blob/v2.10.0/docs/${p.doc}.md` : '';
+  return p ? p.guide || `${upstream}/blob/v2.10.0/docs/${p.doc}.md` : '';
 };
 
 const remove = (i) => { form.value.entries.splice(i, 1); edited.value = true; };

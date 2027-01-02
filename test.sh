@@ -24,7 +24,7 @@ DOCKER
 # Privileged, so that the checks can make control groups as root does on a server.
 tar -c --exclude=./dist --exclude=./page/node_modules --exclude=./.git . |
 	on "docker run --rm -i --privileged --network none --memory=1500m --memory-swap=1500m \
-		--add-host members.dyndns.org:127.0.0.1 --add-host dyn.example.org:192.0.2.10 --add-host stand.test:127.0.0.1 --add-host home.stand.test:192.0.2.11 \
+		--add-host members.dyndns.org:127.0.0.1 --add-host ipv4.cloudns.net:127.0.0.1 --add-host dyn.example.org:192.0.2.10 --add-host stand.test:127.0.0.1 --add-host home.stand.test:192.0.2.11 \
 		mos-ddns-test bash -c 'mkdir /s && cd /s && tar xf - && \
 		{ f=\$(gofmt -l .); [ -z \"\$f\" ] || { echo gofmt: \$f; gofmt -d .; false; }; } && go vet ./... && GOARCH=arm64 go vet ./... && go vet -tags e2e ./... && \
 		shellcheck -S warning functions build.sh test.sh versions.sh && jq -e . providers.json maintainer.json plugins/*.json >/dev/null && \

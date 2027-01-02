@@ -29,12 +29,24 @@ In MOS, add the hub repository <https://github.com/luuvasara/mos-templates> and 
 ## What the page does
 
 - Names to keep, with the provider, its account data, IPv4 or IPv6. Only the fields of the chosen provider are shown, each with an example.
+- A service that is not in the list but gives an https address to call with curl or wget: choose "Other service: update address (curl, wget)".
 - How the public address is found: web services over https or DNS over TLS. Whoever is asked learns your address.
   With DNS chosen, "Check" asks OpenDNS.
 - State of each name: address sent, address in DNS, last change, last success, the last error in words.
 - "Check" sends nothing to your provider and changes nothing. "Update now" looks at every name at once.
 - An existing ddns-updater `config.json` can be pasted in as it is.
 - A save made from a list that has been changed meanwhile, ex. in another tab, is refused.
+
+## ClouDNS
+
+Each A and AAAA record at ClouDNS has an address of its own, the Dynamic URL: [how to activate it](https://www.cloudns.net/wiki/article/364/).
+Paste it without the wget or curl command, and add one entry for each record. ddns-updater v2.10.0 has no ClouDNS
+provider, so the plugin hands the entry to its provider for any update address.
+
+- The address found is sent in `ip=`. Without it ClouDNS stores the address the call comes from, which behind a VPN is the one of the VPN.
+- "Email from ClouDNS" adds `notify=1`: [an email for each change](https://www.cloudns.net/wiki/article/341/).
+- "Update the failover check" adds `update_fo_main_ip=1`, for a record with an active [failover check](https://www.cloudns.net/wiki/article/271/).
+- `proxy=1` is not needed, because the address is sent.
 
 ## What ddns-updater does by itself
 
@@ -77,7 +89,7 @@ they are.
 
 - The address cannot be read from your router (no UPnP or router API).
 - Carrier-grade NAT cannot always be seen from outside: compare the address under "Check" with the one your router shows.
-- Tried only against a stand-in provider (the dyndns2 protocol of Dyn), not against the real services.
+- Tried only against stand-ins for two services (the dyndns2 protocol of Dyn, and the Dynamic URL of ClouDNS), not against the real ones.
 
 ## Develop
 

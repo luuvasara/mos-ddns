@@ -484,6 +484,12 @@ func TestTableAgreesWithTheProgram(t *testing.T) {
 	tag := regexp.MustCompile("json:\"([a-z0-9_]+)(,omitempty)?\"")
 	seen := map[string]bool{}
 	for _, p := range providers() {
+		if p.As != "" {
+			if _, err := os.Stat(filepath.Join(src, "internal/provider/providers", p.ID)); err == nil {
+				t.Errorf("%s: the program has it now, hand it over as it is", p.ID)
+			}
+			continue
+		}
 		dir := p.ID
 		if f := folder[p.ID]; f != "" {
 			dir = f
