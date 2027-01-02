@@ -43,7 +43,7 @@ Each A and AAAA record at ClouDNS has an address of its own, the Dynamic URL: [h
 Paste the address or the whole wget or curl command, and add one entry for each record. ddns-updater v2.10.0 has no ClouDNS
 provider, so the plugin hands the entry to its provider for any update address.
 
-- The address found is sent in `ip=`. Without it ClouDNS stores the address the call comes from, which behind a VPN is the one of the VPN.
+- The address found is sent in `ip=`. Without it ClouDNS stores the address the call comes from.
 - "Email from ClouDNS" adds `notify=1`: [an email for each change](https://www.cloudns.net/wiki/article/341/).
 - "Update the failover check" adds `update_fo_main_ip=1`, for a record with an active [failover check](https://www.cloudns.net/wiki/article/271/).
 - The free plan of ClouDNS keeps [one dynamic name](https://www.cloudns.net/dynamic-dns/) up to date.

@@ -26,13 +26,17 @@ func TestPastedUpdateAddress(t *testing.T) {
 		}
 	}
 	for text, want := range map[string]string{
-		"curl -u me:pw " + plain:               "more than its address",
-		"curl -sH 'X-Key: a' " + plain:         "more than its address",
-		"wget --post-data=a=1 " + plain:        "more than its address",
-		plain + " " + plain:                    "more than one",
-		"https://dyn.example.org/u/__MYIP__/a": "cannot be put in place of __MYIP__",
-		"http://dyn.example.org/u?a=1":         "begin with https",
-		"dyn.example.org/u":                    "begin with https",
+		"curl -u me:pw " + plain:                  "more than its address",
+		"curl -sH 'X-Key: a' " + plain:            "more than its address",
+		"curl -ualice:secret " + plain:            "more than its address",
+		`curl https://dyn.example.org/u?a=1\&b=2`: "backslash",
+		"https://dyn.example.org/u&ip=__MYIP__":   "cannot be put in place",
+		"https://dyn.example.org/u?a=1#&ip=%IP%":  "cannot be put in place",
+		"wget --post-data=a=1 " + plain:           "more than its address",
+		plain + " " + plain:                       "more than one",
+		"https://dyn.example.org/u/__MYIP__/a":    "cannot be put in place of __MYIP__",
+		"http://dyn.example.org/u?a=1":            "begin with https",
+		"dyn.example.org/u":                       "begin with https",
 	} {
 		if _, err := merge(nil, entry(text)); err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%s: %v", text, err)
