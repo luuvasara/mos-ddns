@@ -8,6 +8,10 @@ server whose public IP address changes. It is a page in MOS for
 (MIT licence, [LICENSE.ddns-updater](LICENSE.ddns-updater)). The package carries their released program,
 unchanged; this repository adds the settings page and a small helper around it.
 
+## Why this plugin
+
+Many home internet lines get a new public address now and then. The name you reach the server by then points at the old address, and you notice it when you are away and cannot get in. MOS 0.6.4 has no page for this; without one you run an updater in a container and write its settings file by hand.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/screenshot-1-dark.png">
   <img src="images/screenshot-1.png" alt="Dynamic DNS page: the names kept up to date, the address last sent, what the name holds now and when it last succeeded">
