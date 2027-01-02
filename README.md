@@ -49,6 +49,8 @@ In MOS, add the hub repository <https://github.com/luuvasara/mos-templates> and 
 
 The plugin adds: a refused name or password stops that name until you change it (five failures where the
 answer is unclear), one message through MOS's notifications, and one when updating works again.
+The same goes for what stops all updating: settings that cannot be read, or ddns-updater not starting or ending
+by itself five times in a row. "Updating again" then comes after it has run for 10 minutes.
 A message MOS does not take is kept on the stick and tried again after a minute, then at growing gaps up to an
 hour; the page says "Notification not delivered" meanwhile, and a newer state of the same name replaces it.
 ddns-updater's own web page, which asks for no sign-in, is switched off.
@@ -65,6 +67,11 @@ While it runs, ddns-updater has a user number of its own (64531, no account), ca
 (`no_new_privs`) and runs in a control group of its own, `/sys/fs/cgroup/mos-ddns`: stopping it ends every
 process it started, and leaves Docker's and LXC's processes alone, whatever their user number. Its settings
 belong to root; it can write one folder in memory, from which only its update history is read back, after checks.
+
+## Uninstall
+
+Removing the plugin in MOS deletes the names, tokens and history from the stick. The records at your provider stay as
+they are.
 
 ## Limits
 

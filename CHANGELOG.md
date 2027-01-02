@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased
+
+- When nothing is updated at all (settings that cannot be read, ddns-updater not starting or ending again and again), one notification says why, and one when updating works again. Before, only the page and its log showed it.
+
 ## 2027.101.1
 
 - When the plugin is installed over itself or updated, the running supervisor and ddns-updater are replaced by the ones of the new version.

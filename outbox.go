@@ -132,7 +132,7 @@ func deliver() {
 		}
 		var down error // after one failure the others wait too, without a try each
 		for key, n := range waiting {
-			if entry, _, _ := strings.Cut(key, " "); loadErr == nil && !here[entry] {
+			if entry, _, _ := strings.Cut(key, " "); entry != faultKey && loadErr == nil && !here[entry] {
 				delete(waiting, key)
 				continue
 			}

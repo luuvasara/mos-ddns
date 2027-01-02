@@ -17,6 +17,15 @@ import (
 	"time"
 )
 
+// How long the program has to run to count as well, and how many ends by itself
+// before that are worth a message.
+var (
+	wellAfter = 10 * time.Minute
+	firstWait = 10 * time.Second
+)
+
+const toldAfter = 5
+
 var (
 	program  = "/usr/lib/mos-ddns/ddns-updater" // the released binary, unchanged
 	extraEnv []string                           // for the checks only
@@ -96,7 +105,7 @@ func wanted() ([]Entry, Options, string, error) {
 // supervise runs the program as long as there is something for it to do.
 func supervise(ctx context.Context) error {
 	log := &journal{}
-	wait := 10 * time.Second
+	wait, ended := firstWait, 0
 	for ctx.Err() == nil {
 		entries, o, mark, err := wanted()
 		if err != nil || len(entries) == 0 {
@@ -116,11 +125,15 @@ func supervise(ctx context.Context) error {
 			return err
 		}
 		if again || ctx.Err() != nil {
+			ended = 0
 			continue
 		}
 		// It ended by itself: wait, longer each time, unless it had run well.
-		if time.Since(started) > 10*time.Minute {
-			wait = 10 * time.Second
+		if time.Since(started) > wellAfter {
+			wait, ended = firstWait, 0
+		}
+		if ended++; ended >= toldAfter {
+			fault(errors.New("ddns-updater keeps ending by itself shortly after it is started"))
 		}
 		log.add(fmt.Sprintf("mos-ddns: the program ended; starting it again in %s", wait))
 		for end := time.Now().Add(wait); time.Now().Before(end) && ctx.Err() == nil; {
@@ -165,6 +178,7 @@ func once(ctx context.Context, entries []Entry, o Options, mark string, log *jou
 		_, _ = io.Copy(io.Discard, read) // a line too long for the scanner must not block the program
 	}()
 	w := newWatcher(entries)
+	started := time.Now()
 	tick := time.NewTicker(time.Second)
 	defer tick.Stop()
 	again, stopping := false, false
@@ -217,6 +231,9 @@ func once(ctx context.Context, entries []Entry, o Options, mark string, log *jou
 			}
 		case <-tick.C:
 			keepHistory(w, data)
+			if !ended && !stopping && time.Since(started) >= wellAfter {
+				faultOver(true)
+			}
 			if _, _, now, err := wanted(); (err != nil || now != mark) && !stopping {
 				again = true
 				stop()
@@ -273,8 +290,15 @@ func ensure() error {
 	deliver() // first: it has to happen also when nothing is to run
 	clearHanded()
 	entries, _, _, err := wanted()
-	if err != nil || running() {
+	if err != nil {
+		fault(err)
 		return err
+	}
+	if len(entries) == 0 {
+		faultOver(false) // switched off or no name: nothing is meant to run
+	}
+	if running() {
+		return nil
 	}
 	if len(entries) == 0 {
 		return endAll() // what a supervisor that was killed left behind
@@ -343,7 +367,7 @@ func removeAll() error {
 	if err := endAll(); err != nil {
 		return err
 	}
-	for _, name := range []string{"config.json", "options.json", "outbox.json", "state.json", "updates.json"} {
+	for _, name := range []string{"config.json", "fault.json", "options.json", "outbox.json", "state.json", "updates.json"} {
 		if err := os.Remove(filepath.Join(pluginDir, name)); err != nil && !errors.Is(err, os.ErrNotExist) {
 			return err
 		}

@@ -192,6 +192,7 @@ func main() {
 		if err := supervise(ctx); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			(&journal{}).add("mos-ddns: " + err.Error())
+			fault(err)
 		}
 		return
 	}
